@@ -1,93 +1,126 @@
 ﻿<!doctype html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Reactive Combat Prototype</title>
+  <title>Expedition of Ashes — Reactive Combat RPG</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="app">
-    <header class="top">
-      <div>
-        <p class="eyebrow">Original prototype · inspired by reactive turn-based combat</p>
-        <h1>Reactive Combat</h1>
-        <p class="sub">Turn-based commands + real-time parry/dodge. No assets, just mechanics.</p>
-      </div>
-      <button id="btn-reset" class="ghost">Restart</button>
-    </header>
-
-    <section class="arena">
-      <div class="fighter enemy">
-        <div class="nameplate">
-          <span id="enemy-name">Wraith</span>
-          <span id="enemy-intent" class="intent">...</span>
+  <div id="app" class="app">
+    <!-- TITLE -->
+    <section id="screen-title" class="screen active">
+      <div class="title-card">
+        <p class="eyebrow">Um RPG original inspirado em combate reativo por turnos</p>
+        <h1 class="title">Expedition<br><span>of Ashes</span></h1>
+        <p class="sub">Comandos por turno. Defesa em tempo real. Cada parry é uma escolha.</p>
+        <div class="title-actions">
+          <button id="btn-new" class="btn primary">Nova Expedição</button>
+          <button id="btn-continue" class="btn">Continuar</button>
         </div>
-        <div class="bar"><div id="enemy-hp" class="fill hp"></div></div>
-        <div class="bar-label"><span>HP</span><span id="enemy-hp-txt">80 / 80</span></div>
-        <div class="bar small"><div id="enemy-break" class="fill break"></div></div>
-        <div class="bar-label"><span>Break</span><span id="enemy-break-txt">0 / 100</span></div>
-        <div id="enemy-sprite" class="sprite foe"><div class="core"></div><div class="telegraph" id="telegraph"></div></div>
+        <p class="hint">Dica: SPACE = Parry/QTE · SHIFT = Esquiva · 1-4 ações</p>
       </div>
+    </section>
 
-      <div class="center">
-        <div id="phase" class="phase">Your turn</div>
-        <div id="prompt" class="prompt">Choose an action.</div>
-
-        <div class="timing-wrap">
-          <div class="timing-label"><span id="timing-title">Timing window</span><span id="timing-hint"></span></div>
-          <div class="timing-track" id="timing-track">
-            <div class="zone dodge" id="zone-dodge"></div>
-            <div class="zone parry" id="zone-parry"></div>
-            <div class="marker" id="marker-impact"></div>
-            <div class="cursor" id="cursor"></div>
+    <!-- MAP -->
+    <section id="screen-map" class="screen">
+      <header class="map-header">
+        <div>
+          <p class="eyebrow" id="map-zone-name">Zona</p>
+          <h2 id="map-title">Mapa da Expedição</h2>
+        </div>
+        <div class="map-meta">
+          <span id="map-gold">Ouro: 0</span>
+          <button id="btn-map-save" class="btn small">Salvar</button>
+          <button id="btn-map-menu" class="btn small ghost">Menu</button>
+        </div>
+      </header>
+      <div class="map-layout">
+        <div class="map-path" id="map-path"></div>
+        <aside class="party-panel">
+          <h3>Grupo</h3>
+          <div id="party-roster"></div>
+          <div class="inv-panel">
+            <h3>Inventário</h3>
+            <div id="inventory-list"></div>
           </div>
-          <div class="timing-legend">
-            <span><i class="dot parry"></i>Parry (SPACE)</span>
-            <span><i class="dot dodge"></i>Dodge (SHIFT)</span>
-            <span><i class="dot qte"></i>QTE boost (SPACE)</span>
+        </aside>
+      </div>
+      <div id="map-log" class="story-box"></div>
+    </section>
+
+    <!-- BATTLE -->
+    <section id="screen-battle" class="screen">
+      <header class="battle-top">
+        <div>
+          <p class="eyebrow" id="battle-zone">Combate</p>
+          <h2 id="battle-title">Batalha</h2>
+        </div>
+        <div class="battle-meta">
+          <span id="battle-turn">Turno 1</span>
+          <button id="btn-battle-speed" class="btn small ghost" title="Velocidade">Velocidade: 1x</button>
+        </div>
+      </header>
+
+      <div class="battlefield">
+        <div class="side enemies" id="enemies-panel"></div>
+
+        <div class="center-stage">
+          <div id="phase" class="phase">Seu turno</div>
+          <div id="prompt" class="prompt">Escolha uma ação.</div>
+
+          <div class="timing-wrap">
+            <div class="timing-label">
+              <span id="timing-title">Janela de tempo</span>
+              <span id="timing-hint"></span>
+            </div>
+            <div class="timing-track" id="timing-track">
+              <div class="zone dodge" id="zone-dodge"></div>
+              <div class="zone parry" id="zone-parry"></div>
+              <div class="marker" id="marker-impact"></div>
+              <div class="cursor" id="cursor"></div>
+            </div>
+            <div class="timing-legend">
+              <span><i class="dot parry"></i>Parry (SPACE) — janela curta</span>
+              <span><i class="dot dodge"></i>Esquiva (SHIFT) — janela maior</span>
+              <span><i class="dot qte"></i>QTE (SPACE) — bônus de dano</span>
+            </div>
           </div>
+
+          <div id="result" class="result" aria-live="polite"></div>
+          <div id="combo-indicator" class="combo-indicator"></div>
         </div>
 
-        <div id="result" class="result" aria-live="polite"></div>
+        <div class="side heroes" id="heroes-panel"></div>
       </div>
 
-      <div class="fighter player">
-        <div class="nameplate">
-          <span>Gustave</span>
-          <span id="player-status" class="intent">Ready</span>
+      <div class="command-area">
+        <div class="active-hero" id="active-hero-name">—</div>
+        <div class="actions" id="actions"></div>
+        <div class="subactions" id="subactions"></div>
+      </div>
+
+      <div class="log-wrap">
+        <h3>Registro</h3>
+        <ul id="log" class="log"></ul>
+      </div>
+    </section>
+
+    <!-- VICTORY / GAMEOVER -->
+    <section id="screen-result" class="screen">
+      <div class="result-card">
+        <p class="eyebrow" id="result-eyebrow">Resultado</p>
+        <h2 id="result-title">Vitória</h2>
+        <p id="result-body" class="sub"></p>
+        <div id="result-rewards" class="rewards"></div>
+        <div class="title-actions">
+          <button id="btn-result-continue" class="btn primary">Continuar</button>
+          <button id="btn-result-retry" class="btn">Tentar de novo</button>
+          <button id="btn-result-title" class="btn ghost">Título</button>
         </div>
-        <div class="bar"><div id="player-hp" class="fill hp player-hp"></div></div>
-        <div class="bar-label"><span>HP</span><span id="player-hp-txt">100 / 100</span></div>
-        <div class="bar small"><div id="player-ap" class="fill ap"></div></div>
-        <div class="bar-label"><span>AP</span><span id="player-ap-txt">3 / 6</span></div>
-        <div id="player-sprite" class="sprite hero"><div class="core hero-core"></div></div>
       </div>
     </section>
-
-    <section class="actions" id="actions">
-      <button class="action" id="btn-attack" data-action="attack">
-        <span class="key">1</span>
-        <span class="label">Attack</span>
-        <span class="meta">Build AP · QTE boost</span>
-      </button>
-      <button class="action" id="btn-skill" data-action="skill">
-        <span class="key">2</span>
-        <span class="label">Lunge</span>
-        <span class="meta">Costs 2 AP · heavy hit</span>
-      </button>
-      <button class="action" id="btn-heal" data-action="heal">
-        <span class="key">3</span>
-        <span class="label">Tonic</span>
-        <span class="meta">Costs 1 AP · heal 18</span>
-      </button>
-    </section>
-
-    <section class="log-wrap">
-      <h2>Combat log</h2>
-      <ul id="log" class="log"></ul>
-    </section>
-  </main>
+  </div>
   <script src="game.js"></script>
 </body>
 </html>
