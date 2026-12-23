@@ -1,0 +1,93 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reactive Combat Prototype</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div>
+        <p class="eyebrow">Original prototype · inspired by reactive turn-based combat</p>
+        <h1>Reactive Combat</h1>
+        <p class="sub">Turn-based commands + real-time parry/dodge. No assets, just mechanics.</p>
+      </div>
+      <button id="btn-reset" class="ghost">Restart</button>
+    </header>
+
+    <section class="arena">
+      <div class="fighter enemy">
+        <div class="nameplate">
+          <span id="enemy-name">Wraith</span>
+          <span id="enemy-intent" class="intent">...</span>
+        </div>
+        <div class="bar"><div id="enemy-hp" class="fill hp"></div></div>
+        <div class="bar-label"><span>HP</span><span id="enemy-hp-txt">80 / 80</span></div>
+        <div class="bar small"><div id="enemy-break" class="fill break"></div></div>
+        <div class="bar-label"><span>Break</span><span id="enemy-break-txt">0 / 100</span></div>
+        <div id="enemy-sprite" class="sprite foe"><div class="core"></div><div class="telegraph" id="telegraph"></div></div>
+      </div>
+
+      <div class="center">
+        <div id="phase" class="phase">Your turn</div>
+        <div id="prompt" class="prompt">Choose an action.</div>
+
+        <div class="timing-wrap">
+          <div class="timing-label"><span id="timing-title">Timing window</span><span id="timing-hint"></span></div>
+          <div class="timing-track" id="timing-track">
+            <div class="zone dodge" id="zone-dodge"></div>
+            <div class="zone parry" id="zone-parry"></div>
+            <div class="marker" id="marker-impact"></div>
+            <div class="cursor" id="cursor"></div>
+          </div>
+          <div class="timing-legend">
+            <span><i class="dot parry"></i>Parry (SPACE)</span>
+            <span><i class="dot dodge"></i>Dodge (SHIFT)</span>
+            <span><i class="dot qte"></i>QTE boost (SPACE)</span>
+          </div>
+        </div>
+
+        <div id="result" class="result" aria-live="polite"></div>
+      </div>
+
+      <div class="fighter player">
+        <div class="nameplate">
+          <span>Gustave</span>
+          <span id="player-status" class="intent">Ready</span>
+        </div>
+        <div class="bar"><div id="player-hp" class="fill hp player-hp"></div></div>
+        <div class="bar-label"><span>HP</span><span id="player-hp-txt">100 / 100</span></div>
+        <div class="bar small"><div id="player-ap" class="fill ap"></div></div>
+        <div class="bar-label"><span>AP</span><span id="player-ap-txt">3 / 6</span></div>
+        <div id="player-sprite" class="sprite hero"><div class="core hero-core"></div></div>
+      </div>
+    </section>
+
+    <section class="actions" id="actions">
+      <button class="action" id="btn-attack" data-action="attack">
+        <span class="key">1</span>
+        <span class="label">Attack</span>
+        <span class="meta">Build AP · QTE boost</span>
+      </button>
+      <button class="action" id="btn-skill" data-action="skill">
+        <span class="key">2</span>
+        <span class="label">Lunge</span>
+        <span class="meta">Costs 2 AP · heavy hit</span>
+      </button>
+      <button class="action" id="btn-heal" data-action="heal">
+        <span class="key">3</span>
+        <span class="label">Tonic</span>
+        <span class="meta">Costs 1 AP · heal 18</span>
+      </button>
+    </section>
+
+    <section class="log-wrap">
+      <h2>Combat log</h2>
+      <ul id="log" class="log"></ul>
+    </section>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
